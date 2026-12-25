@@ -10,7 +10,7 @@ Requires Node.js 24. Run `npm ci`, then `npm run dev`. The app connects to the d
 
 The diary uses the existing **Three on Three** Supabase project (`qdorxglcqiphogbdktdy`), as authorized on December 25, 2026. Reading and search are public; changes require the family passcode. Far Point is unchanged, and no additional Supabase project or paid plan was created.
 
-The diary migrations, `diary-images` bucket, and `diary-editor` function are deployed. The local `.env.local` connects the React app to this project. Actual scans and transcriptions are being imported; `scans/transcription-progress.json` records local progress without committing family material. All diary tables and database functions use a `diary_` prefix. Existing application objects are not altered. The passcode and allowed browser origins are configured as Edge Function secrets.
+The diary migrations, `diary-images` bucket, and `diary-editor` function are deployed. The local `.env.local` connects the React app to this project. All 120 distinct scanned pages have been transcribed and published, with protected initial transcripts and a checked reading version. `scans/transcription-progress.json` records local progress without committing family material. All diary tables and database functions use a `diary_` prefix. Existing application objects are not altered. The passcode and allowed browser origins are configured as Edge Function secrets.
 
 The instructions below document setup for a fresh environment. **Do not rerun the initial migration against Three on Three:** those objects already exist. Use new, incremental migrations for future changes.
 
@@ -28,6 +28,10 @@ Original transcriptions and every subsequent revision are stored separately. Fam
 The passcode is checked server-side with a persistent per-IP limit of 60 requests per ten minutes. Reading is public. A shared six-digit code gives everyone who knows it the same editing privileges. It stays only in browser memory during the visit. CORS allows only configured website origins for browsers; authentication is enforced independently.
 
 ### Add diary pages
+
+The December 25, 2026 import covers printed pages 1–118 and the two unnumbered continuations 3a and 3b. The duplicate photograph `IMG_1319.HEIC` is retained locally but not imported twice. Labels 26 and 41 are inferred from the scans and reading order. All entries are flagged for family review; `[unclear]` and the transcription notes identify unresolved readings. Page 28 (`IMG_1369.HEIC`) needs a replacement photograph because its bottom line is partly cut off. No missing whole page was confirmed within the supplied sequence.
+
+Local backups are in `scans/transcripts/`: one text file and source record per page, a combined `Nelson-Family-Diary.md`, and `import-verification.json`. Every protected initial transcript was compared with its local source, and all 120 published scan files were verified. Estimated API usage for the transcription and checks was $6.72. The temporary OCR worker, its import secret, and 360 temporary online image crops were removed after completion; the website does not depend on that worker.
 
 Upload the phone scans to the assistant in batches of 5–10, in page order (or copy them to a local folder and supply its path). Use clear, uncropped color photographs or scans with the page lying flat; JPEG or PNG works well. Preserve original files separately. Transcribe from the supplied material, mark uncertain words `[unclear]`, and have a family member review them. The first saved transcription becomes the protected original.
 
