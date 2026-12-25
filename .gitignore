@@ -5,3 +5,4 @@ dist/
 .local/
 supabase/.temp/
 *.tsbuildinfo
+scans/
