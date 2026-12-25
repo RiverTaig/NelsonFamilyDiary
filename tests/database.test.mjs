@@ -22,7 +22,15 @@ test("diary access, immutable originals, revision history, scan ordering and thr
     } = await db.query(
       `insert into diary_pages(page_number,title,transcript) values(1,'First page','Original handwriting [unclear]') returning *`,
     );
-    await db.exec(await readFile(new URL("../supabase/migrations/202612250002_page_labels.sql", import.meta.url), "utf8"));
+    await db.exec(
+      await readFile(
+        new URL(
+          "../supabase/migrations/202612250002_page_labels.sql",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
     await db.query(
       `update diary_pages set transcript='Corrected handwriting',needs_review=false,page_label='3a',source_filename='IMG_1343.HEIC' where id=$1`,
       [page.id],

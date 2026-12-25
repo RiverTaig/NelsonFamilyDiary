@@ -280,9 +280,7 @@ export default function App() {
                     key={p.id}
                     onClick={() => select(p.id)}
                   >
-                    <span className="page-number">
-                      {pageLabel(p)}
-                    </span>
+                    <span className="page-number">{pageLabel(p)}</span>
                     <span>
                       <strong>
                         <Highlight text={p.title} query={query} />
@@ -322,8 +320,7 @@ export default function App() {
                 <div className="entry-heading">
                   <div>
                     <div className="eyebrow">
-                      THE FAMILY ARCHIVE <span>/</span> PAGE{" "}
-                      {pageLabel(page)}
+                      THE FAMILY ARCHIVE <span>/</span> PAGE {pageLabel(page)}
                     </div>
                     <h2>{page.title}</h2>
                     <p>
