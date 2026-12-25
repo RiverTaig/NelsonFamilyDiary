@@ -44,7 +44,7 @@ The public repository is `https://github.com/RiverTaig/NelsonFamilyDiary`. The s
 In the repository:
 
 1. Under **Settings → Pages → Build and deployment**, select **GitHub Actions**.
-2. The deployed site uses the public browser settings committed in `src/backend-config.ts`. No GitHub secrets are required. Optional **Actions → Variables** named `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_BASE_PATH` override these defaults. The workflow defaults to the `/NelsonFamilyDiary/` path.
+2. The deployed site uses the public browser settings committed in `src/backend-config.ts`. No GitHub secrets are required. Optional **Actions → Variables** named `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_BASE_PATH` override these defaults. The workflow reads the current Pages base path automatically: `/NelsonFamilyDiary/` for the free address, or `/` for a custom domain. Leave the `VITE_BASE_PATH` variable unset to use this behavior.
 3. The included workflow checks PRs and deploys automatically on pushes to `main`, including merged PRs. Protect `main` with a PR requirement if desired.
 
 The live free address is `https://rivertaig.github.io/NelsonFamilyDiary/`. GitHub Free supports Pages for public repositories; private-repository Pages requires an eligible paid plan. Store only code in the repository, not diary scans, private transcripts, or credentials.
@@ -53,6 +53,13 @@ The Supabase anon key is public browser configuration, not an administrator cred
 
 ### Custom domain
 
-GitHub Pages hosting does not include a free `.com` registration. Purchase `NelsonFamilyDiary.com` from a registrar if it is available. After purchase, configure that domain in repository **Settings → Pages**, follow GitHub’s current DNS instructions, enable HTTPS, and set `VITE_BASE_PATH=/` before deploying again. Domain availability has not been confirmed. Do not add a custom domain until you own it.
+`nelsonfamilydiary.com` was purchased through Cloudflare on December 25, 2026. To connect it:
+
+1. In repository **Settings → Pages → Custom domain**, save `nelsonfamilydiary.com` before adding DNS records.
+2. In Cloudflare DNS, add four `A` records named `@`, pointing individually to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, and `185.199.111.153`. Add a `CNAME` named `www` pointing to `rivertaig.github.io`. Set all five records to **DNS only** (gray cloud), with automatic TTL. Replace any conflicting parking records for these same names; preserve unrelated records.
+3. Run **Actions → Build and deploy diary → Run workflow** after saving the custom domain. The build automatically uses the root path; no `CNAME` file is needed for the Actions deployment.
+4. Enable **Enforce HTTPS** in GitHub Pages when its certificate is ready. DNS and certificate issuance can take up to 24 hours. Verify both the apex domain and `www`, along with family access and image uploads.
+
+The editor must allow `https://nelsonfamilydiary.com` and `https://www.nelsonfamilydiary.com` in its `DIARY_ALLOWED_ORIGINS` secret, alongside the existing GitHub Pages and local development origins. The domain registration does not change GitHub Actions deployment or Supabase storage.
 
 GitHub guidance: https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages and https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages
