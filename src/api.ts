@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { backendUrl, backendPublicKey } from "./backend-config";
 export type DiaryPage = {
   id: string;
   page_number: number;
@@ -16,8 +17,8 @@ export type Photo = {
   is_scan: boolean;
   created_at: string;
 };
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const url = import.meta.env.VITE_SUPABASE_URL || backendUrl;
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY || backendPublicKey;
 export const db =
   url && key
     ? createClient(url, key, {
