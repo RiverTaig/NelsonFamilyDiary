@@ -8,9 +8,11 @@ Requires Node.js 24. Run `npm ci`, then `npm run dev`. Without Supabase environm
 
 ## Supabase setup
 
-The confirmed design uses a **separate Nelson Family Diary Supabase project**, with public reading and search and passcode verification for changes. No Far Point tables or functions are changed. The backend is prepared but not yet deployed.
+The diary uses the existing **Three on Three** Supabase project (`qdorxglcqiphogbdktdy`), as authorized on December 25, 2026. Reading and search are public; changes require the family passcode. Far Point is unchanged, and no additional Supabase project or paid plan was created.
 
-Provisioning status (December 25, 2026): the accessible Supabase organization is on the Free plan, and its two active slots are occupied by Far Point and Three on Three. Creating the separate diary project is blocked until a slot is available or a paid option is explicitly approved. Neither existing project has been paused or changed. Do not silently fall back to either existing project.
+The diary migration, `diary-images` bucket, and `diary-editor` function are deployed. The local `.env.local` connects the React app to this project. The archive starts empty, ready for actual scans and transcriptions. All diary tables and database functions use a `diary_` prefix. Existing application objects are not altered. The passcode and allowed browser origins are configured as Edge Function secrets.
+
+The instructions below document setup for a fresh environment. **Do not rerun the initial migration against Three on Three:** those objects already exist. Use new, incremental migrations for future changes.
 
 1. Run `supabase/migrations/202612250001_diary.sql` once using the Supabase SQL editor or CLI. It is additive and transactional; do not run a database reset against an existing project.
 2. Deploy only `diary-editor`: `supabase functions deploy diary-editor --project-ref YOUR_PROJECT_REF --no-verify-jwt`. The function performs its own passcode check.
