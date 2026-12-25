@@ -55,6 +55,32 @@ export default function App() {
     [importing, setImporting] = useState(false);
   const [original, setOriginal] = useState<string | null>(null);
   const [uploadStatus, setUploadStatus] = useState("");
+  const [mobile, setMobile] = useState(
+    () => window.matchMedia("(max-width: 800px)").matches,
+  );
+  const [entryPicker, setEntryPicker] = useState(false);
+  const [mobileView, setMobileView] = useState<"text" | "images">("text");
+  const pickerRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 800px)");
+    const changed = () => setMobile(media.matches);
+    media.addEventListener("change", changed);
+    return () => media.removeEventListener("change", changed);
+  }, []);
+  useEffect(() => {
+    if (mobile) {
+      setReviewOnly(false);
+      setPasscode("");
+      setEditing(false);
+      setUnlock(false);
+      setImporting(false);
+      setOriginal(null);
+    } else setEntryPicker(false);
+  }, [mobile]);
+  useEffect(() => {
+    if (entryPicker) pickerRef.current?.showModal();
+    else pickerRef.current?.close();
+  }, [entryPicker]);
   const fileRef = useRef<HTMLInputElement>(null),
     scanRef = useRef<HTMLInputElement>(null);
   async function refresh() {
@@ -110,6 +136,11 @@ export default function App() {
   function select(id: string) {
     if (editing && !window.confirm("Discard your unsaved changes?")) return;
     setSelected(id);
+    setEntryPicker(false);
+    if (mobile) {
+      setMobileView("text");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }
   async function unlockEditor(e: FormEvent) {
     e.preventDefault();
@@ -204,17 +235,25 @@ export default function App() {
           </span>
         </a>
         <button
-          className="family-button"
-          onClick={() => {
-            if (passcode) {
-              setPasscode("");
-              setEditing(false);
-              setNotice("Family editing is locked.");
-            } else setUnlock(true);
-          }}
+          className="mobile-only browse-button"
+          onClick={() => setEntryPicker(true)}
         >
-          {passcode ? "⌑ Lock editing" : "⌑ Family access"}
+          Browse entries
         </button>
+        {!mobile && (
+          <button
+            className="family-button"
+            onClick={() => {
+              if (passcode) {
+                setPasscode("");
+                setEditing(false);
+                setNotice("Family editing is locked.");
+              } else setUnlock(true);
+            }}
+          >
+            {passcode ? "⌑ Lock editing" : "⌑ Family access"}
+          </button>
+        )}
       </header>
       <section className="intro">
         <div className="eyebrow">OUR WORDS. OUR HISTORY.</div>
@@ -356,7 +395,24 @@ export default function App() {
                     </button>
                   )}
                 </div>
-                <div className="reader">
+                <div
+                  className="mobile-only reading-switch"
+                  aria-label="Reading view"
+                >
+                  <button
+                    aria-pressed={mobileView === "text"}
+                    onClick={() => setMobileView("text")}
+                  >
+                    Read entry
+                  </button>
+                  <button
+                    aria-pressed={mobileView === "images"}
+                    onClick={() => setMobileView("images")}
+                  >
+                    Photos & scan{images.length ? ` (${images.length})` : ""}
+                  </button>
+                </div>
+                <div className={`reader mobile-view-${mobileView}`}>
                   <section className="image-panel" aria-label="Page images">
                     <div className="scan-frame">
                       {current ? (
@@ -638,6 +694,95 @@ export default function App() {
           </article>
         </div>
       </main>
+      {mobile && (
+        <>
+          <div
+            className="mobile-entry-navigation"
+            aria-label="Entry navigation"
+          >
+            <button
+              aria-label="Previous entry"
+              disabled={!page || all.indexOf(page) === 0}
+              onClick={() => select(all[all.indexOf(page) - 1].id)}
+            >
+              ← Previous
+            </button>
+            <button onClick={() => setEntryPicker(true)} disabled={!page}>
+              Page {page ? pageLabel(page) : "…"} ▴
+            </button>
+            <button
+              aria-label="Next entry"
+              disabled={!page || all.indexOf(page) === all.length - 1}
+              onClick={() => select(all[all.indexOf(page) + 1].id)}
+            >
+              Next →
+            </button>
+          </div>
+          <dialog
+            ref={pickerRef}
+            className="entry-picker"
+            aria-labelledby="picker-title"
+            onCancel={() => setEntryPicker(false)}
+            onClose={() => setEntryPicker(false)}
+          >
+            <div className="picker-heading">
+              <h2 id="picker-title">Choose an entry</h2>
+              <button
+                autoFocus
+                aria-label="Close entry picker"
+                onClick={() => setEntryPicker(false)}
+              >
+                ×
+              </button>
+            </div>
+            <label className="picker-search">
+              Search stories or page numbers
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="A name, place, or page number…"
+              />
+            </label>
+            <div className="picker-summary">
+              <span>{filtered.length} entries</span>
+              {query && (
+                <button onClick={() => setQuery("")}>Clear search</button>
+              )}
+            </div>
+            <div className="picker-results">
+              {loading ? (
+                <p>Opening the diary…</p>
+              ) : filtered.length ? (
+                filtered.map((p) => (
+                  <button
+                    key={p.id}
+                    className={`page-link ${page?.id === p.id ? "active" : ""}`}
+                    aria-current={page?.id === p.id ? "page" : undefined}
+                    onClick={() => select(p.id)}
+                  >
+                    <span className="page-number">{pageLabel(p)}</span>
+                    <span>
+                      <strong>
+                        <Highlight text={p.title} query={query} />
+                      </strong>
+                      <small>{p.entry_date || "An undated memory"}</small>
+                    </span>
+                    <span className="arrow">›</span>
+                  </button>
+                ))
+              ) : (
+                <p className="empty">
+                  No matching entries. Try another name, place, or page number.
+                </p>
+              )}
+            </div>
+            <p className="picker-note">
+              To edit entries or add photos, open the diary on a desktop.
+            </p>
+          </dialog>
+        </>
+      )}
       <footer>
         <span>NELSON FAMILY DIARY</span>
         <div>

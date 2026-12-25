@@ -2,6 +2,8 @@
 
 A responsive React diary reader with full-text search, an image carousel that places family photos first and the original scan last, and family editing through a server-verified shared passcode. No user accounts are needed.
 
+At widths of 800px or less, the diary opens directly to the text with separate **Read entry** and **Photos & scan** views. A sticky header and fixed Previous / Page / Next bar keep navigation available while reading. **Browse entries** opens a searchable, vertically scrolling entry picker with native modal focus handling. Mobile is read-only; resizing an unlocked desktop editor to this width closes editing and clears family access. Desktop retains the introduction, sidebar, side-by-side images and text, and editing controls.
+
 ## Local preview
 
 Requires Node.js 24. Run `npm ci`, then `npm run dev`. The app connects to the diary backend using the public settings in `src/backend-config.ts`; optional environment variables override them. No diary transcription is invented. Run `npm test` and `npm run build` to validate.
