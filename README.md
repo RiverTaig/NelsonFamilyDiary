@@ -4,7 +4,7 @@ A responsive React diary reader with full-text search, a scan-first image carous
 
 ## Local preview
 
-Requires Node.js 24. Run `npm ci`, then `npm run dev`. Without Supabase environment variables the site displays an explicitly labeled preview; it contains no invented diary transcription. Run `npm test` and `npm run build` to validate.
+Requires Node.js 24. Run `npm ci`, then `npm run dev`. The app connects to the diary backend using the public settings in `src/backend-config.ts`; optional environment variables override them. No diary transcription is invented. Run `npm test` and `npm run build` to validate.
 
 ## Supabase setup
 
@@ -35,15 +35,17 @@ Use **Family access → Add a diary page** to paste a transcription and attach i
 
 ## GitHub and publishing
 
-Create the repository at `RiverTaig/NelsonFamilyDiary` without a README or initial commit, then push this project. GitHub SSH is available locally; creating/configuring a repository also requires working GitHub API credentials or a manual setup on GitHub.
+The public repository is `https://github.com/RiverTaig/NelsonFamilyDiary`. The source is pushed over SSH to `main`. The original scans and local working files are excluded from Git. The first GitHub build and database tests passed on December 25, 2026. Initial Pages activation requires a repository administrator: GitHub rejected automatic activation with `Resource not accessible by integration`. Enable GitHub Actions as the Pages source before rerunning deployment.
 
 In the repository:
 
 1. Under **Settings → Pages → Build and deployment**, select **GitHub Actions**.
-2. Under **Settings → Secrets and variables → Actions → Variables**, add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_BASE_PATH=/NelsonFamilyDiary/`.
+2. The deployed site uses the public browser settings committed in `src/backend-config.ts`. No GitHub secrets are required. Optional **Actions → Variables** named `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_BASE_PATH` override these defaults. The workflow defaults to the `/NelsonFamilyDiary/` path.
 3. The included workflow checks PRs and deploys automatically on pushes to `main`, including merged PRs. Protect `main` with a PR requirement if desired.
 
 The initial free address is `https://rivertaig.github.io/NelsonFamilyDiary/`. GitHub Free supports Pages for public repositories; private-repository Pages requires an eligible paid plan. Store only code in the repository, not diary scans, private transcripts, or credentials.
+
+The Supabase anon key is public browser configuration, not an administrator credential. The database enforces read-only public access with row-level security. The passcode, Supabase service-role key, and management credentials stay outside the repository.
 
 ### Custom domain
 
