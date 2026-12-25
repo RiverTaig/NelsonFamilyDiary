@@ -8,7 +8,9 @@ Requires Node.js 24. Run `npm ci`, then `npm run dev`. Without Supabase environm
 
 ## Supabase setup
 
-The backend is prepared but must be deployed to the chosen project. Use separate diary tables and the `diary-images` bucket; no Far Point tables or functions are changed. The initial design allows public reading. If private reading is wanted, change the read/storage design before deployment.
+The confirmed design uses a **separate Nelson Family Diary Supabase project**, with public reading and search and passcode verification for changes. No Far Point tables or functions are changed. The backend is prepared but not yet deployed.
+
+Provisioning status (December 25, 2026): the accessible Supabase organization is on the Free plan, and its two active slots are occupied by Far Point and Three on Three. Creating the separate diary project is blocked until a slot is available or a paid option is explicitly approved. Neither existing project has been paused or changed. Do not silently fall back to either existing project.
 
 1. Run `supabase/migrations/202612250001_diary.sql` once using the Supabase SQL editor or CLI. It is additive and transactional; do not run a database reset against an existing project.
 2. Deploy only `diary-editor`: `supabase functions deploy diary-editor --project-ref YOUR_PROJECT_REF --no-verify-jwt`. The function performs its own passcode check.
