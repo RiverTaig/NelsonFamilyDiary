@@ -1,0 +1,3 @@
+project_id = "nelson-family-diary"
+[functions.diary-editor]
+verify_jwt = false
