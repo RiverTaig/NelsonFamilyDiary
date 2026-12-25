@@ -882,3 +882,6 @@ body:has(.modal-backdrop) {
     padding-right: 4%;
   }
 }
+.page-notes { margin-top:24px; border-top:1px solid var(--line); padding-top:14px; color:var(--muted); font-size:12px; }
+.page-notes summary { cursor:pointer; }
+.page-notes p { white-space:pre-wrap; }

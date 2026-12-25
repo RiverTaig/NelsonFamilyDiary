@@ -3,6 +3,9 @@ import { backendUrl, backendPublicKey } from "./backend-config";
 export type DiaryPage = {
   id: string;
   page_number: number;
+  page_label?: string;
+  page_notes?: string;
+  source_filename?: string;
   title: string;
   entry_date: string;
   transcript: string;

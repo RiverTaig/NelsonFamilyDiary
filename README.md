@@ -1,6 +1,6 @@
 # Nelson Family Diary
 
-A responsive React diary reader with full-text search, a scan-first image carousel, and family editing through a server-verified shared passcode. No user accounts are needed.
+A responsive React diary reader with full-text search, an image carousel that places family photos first and the original scan last, and family editing through a server-verified shared passcode. No user accounts are needed.
 
 ## Local preview
 
@@ -10,7 +10,7 @@ Requires Node.js 24. Run `npm ci`, then `npm run dev`. The app connects to the d
 
 The diary uses the existing **Three on Three** Supabase project (`qdorxglcqiphogbdktdy`), as authorized on December 25, 2026. Reading and search are public; changes require the family passcode. Far Point is unchanged, and no additional Supabase project or paid plan was created.
 
-The diary migration, `diary-images` bucket, and `diary-editor` function are deployed. The local `.env.local` connects the React app to this project. The archive starts empty, ready for actual scans and transcriptions. All diary tables and database functions use a `diary_` prefix. Existing application objects are not altered. The passcode and allowed browser origins are configured as Edge Function secrets.
+The diary migrations, `diary-images` bucket, and `diary-editor` function are deployed. The local `.env.local` connects the React app to this project. Actual scans and transcriptions are being imported; `scans/transcription-progress.json` records local progress without committing family material. All diary tables and database functions use a `diary_` prefix. Existing application objects are not altered. The passcode and allowed browser origins are configured as Edge Function secrets.
 
 The instructions below document setup for a fresh environment. **Do not rerun the initial migration against Three on Three:** those objects already exist. Use new, incremental migrations for future changes.
 
@@ -31,7 +31,7 @@ The passcode is checked server-side with a persistent per-IP limit of 60 request
 
 Upload the phone scans to the assistant in batches of 5–10, in page order (or copy them to a local folder and supply its path). Use clear, uncropped color photographs or scans with the page lying flat; JPEG or PNG works well. Preserve original files separately. Transcribe from the supplied material, mark uncertain words `[unclear]`, and have a family member review them. The first saved transcription becomes the protected original.
 
-Use **Family access → Add a diary page** to paste a transcription and attach its scan. Each page has an explicit page number and a flexible date field; dates need not be guessed. Additional photographs are always displayed after the scan. JPEG, PNG, and WebP uploads up to 12 MB are supported. Export phone HEIC images as JPEG first. If an upload is interrupted after creating a page, that page is retained; add its scan from the reader rather than creating it again. An abandoned pending scan can be retried after two hours when its signed URL expires.
+Use **Family access → Add a diary page** to paste a transcription and attach its scan. Each page has an explicit reading order, an optional original page label, and a flexible date field; dates need not be guessed. Imported continuations 3a and 3b retain their place between 3 and 4. Additional photographs appear first, in upload order; the original scan is the last carousel image. A scan-only page has one image. JPEG, PNG, and WebP uploads up to 12 MB are supported. Export phone HEIC images as JPEG first. If an upload is interrupted after creating a page, that page is retained; add its scan from the reader rather than creating it again. An abandoned pending scan can be retried after two hours when its signed URL expires.
 
 ## GitHub and publishing
 
@@ -43,7 +43,7 @@ In the repository:
 2. The deployed site uses the public browser settings committed in `src/backend-config.ts`. No GitHub secrets are required. Optional **Actions → Variables** named `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_BASE_PATH` override these defaults. The workflow defaults to the `/NelsonFamilyDiary/` path.
 3. The included workflow checks PRs and deploys automatically on pushes to `main`, including merged PRs. Protect `main` with a PR requirement if desired.
 
-The live free address is `https://rivertaig.github.io/NelsonFamilyDiary/`. The archive is currently empty; scans and transcriptions have not yet been published. GitHub Free supports Pages for public repositories; private-repository Pages requires an eligible paid plan. Store only code in the repository, not diary scans, private transcripts, or credentials.
+The live free address is `https://rivertaig.github.io/NelsonFamilyDiary/`. GitHub Free supports Pages for public repositories; private-repository Pages requires an eligible paid plan. Store only code in the repository, not diary scans, private transcripts, or credentials.
 
 The Supabase anon key is public browser configuration, not an administrator credential. The database enforces read-only public access with row-level security. The passcode, Supabase service-role key, and management credentials stay outside the repository.
 

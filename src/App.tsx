@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { db, mutate, photoUrl, type DiaryPage, type Photo } from "./api";
+import { orderPhotos } from "./diary-order";
 
 const sample: DiaryPage = {
   id: "preview",
@@ -11,6 +12,8 @@ const sample: DiaryPage = {
   needs_review: false,
   revision: 1,
 };
+const pageLabel = (page: DiaryPage) =>
+  page.page_label || String(page.page_number).padStart(2, "0");
 function Highlight({ text, query }: { text: string; query: string }) {
   if (!query.trim()) return <>{text}</>;
   const parts = text.split(
@@ -78,18 +81,12 @@ export default function App() {
   const filtered = all.filter(
     (p) =>
       (!reviewOnly || p.needs_review) &&
-      `${p.title} ${p.entry_date} ${p.transcript} ${p.page_number}`
+      `${p.title} ${p.entry_date} ${p.transcript} ${p.page_label || p.page_number}`
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
   const page = all.find((p) => p.id === selected) || all[0];
-  const images = photos
-    .filter((p) => p.page_id === page?.id)
-    .sort(
-      (a, b) =>
-        Number(b.is_scan) - Number(a.is_scan) ||
-        a.created_at.localeCompare(b.created_at),
-    );
+  const images = orderPhotos(photos.filter((p) => p.page_id === page?.id));
   const current = images[slide];
   useEffect(() => {
     setSlide(0);
@@ -284,7 +281,7 @@ export default function App() {
                     onClick={() => select(p.id)}
                   >
                     <span className="page-number">
-                      {String(p.page_number).padStart(2, "0")}
+                      {pageLabel(p)}
                     </span>
                     <span>
                       <strong>
@@ -326,7 +323,7 @@ export default function App() {
                   <div>
                     <div className="eyebrow">
                       THE FAMILY ARCHIVE <span>/</span> PAGE{" "}
-                      {String(page.page_number).padStart(2, "0")}
+                      {pageLabel(page)}
                     </div>
                     <h2>{page.title}</h2>
                     <p>
@@ -364,7 +361,7 @@ export default function App() {
                             alt={
                               current.caption ||
                               (current.is_scan
-                                ? `Original scan of diary page ${page.page_number}`
+                                ? `Original scan of diary page ${pageLabel(page)}`
                                 : "Family photograph")
                             }
                           />
@@ -543,6 +540,12 @@ export default function App() {
                         <Highlight text={page.transcript} query={query} />
                       </div>
                     )}
+                    {page.page_notes && (
+                      <details className="page-notes">
+                        <summary>About this transcription</summary>
+                        <p>{page.page_notes}</p>
+                      </details>
+                    )}
                     <div className="transcript-foot">
                       <span>✧</span>
                       <p>
@@ -585,7 +588,7 @@ export default function App() {
                   >
                     ← Previous page
                   </button>
-                  <span>PAGE {page.page_number}</span>
+                  <span>PAGE {pageLabel(page)}</span>
                   <button
                     disabled={all.indexOf(page) === all.length - 1}
                     onClick={() => select(all[all.indexOf(page) + 1].id)}
