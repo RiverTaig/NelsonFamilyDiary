@@ -1,0 +1,24 @@
+Nelson Family Diary — HEIC conversion components
+
+This website uses heic-to 1.6.7 by Hopper Gee, licensed under GNU LGPL
+version 3 or (at your option) any later version. The conversion component
+is loaded separately in a Web Worker only when a HEIC/HEIF photo is selected.
+
+License: licenses/heic-to.txt
+GNU GPL v3 (incorporated by LGPL v3): licenses/GPL-3.0.txt
+
+Corresponding package source, including the build scripts:
+https://registry.npmjs.org/heic-to/-/heic-to-1.6.7.tgz
+https://github.com/hoppergee/heic-to
+
+The decoder includes libheif and libde265. Corresponding source and build
+instructions are available at:
+https://github.com/strukturag/libheif/tree/v1.23.7
+https://github.com/strukturag/libde265/tree/v1.0.16
+https://github.com/hoppergee/heic-to#how-to-build-libheifjs-from-libheif-on-mac
+
+The conversion wrapper and complete website build instructions are at:
+https://github.com/RiverTaig/NelsonFamilyDiary
+
+You may modify or replace the LGPL components and reverse-engineer the
+combined work for debugging modifications to those components.

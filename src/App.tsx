@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { db, mutate, photoUrl, type DiaryPage, type Photo } from "./api";
 import { orderPhotos } from "./diary-order";
+import { IMAGE_FILE_ACCEPT, prepareUploadImage } from "./upload-image";
 
 const sample: DiaryPage = {
   id: "preview",
@@ -53,6 +54,7 @@ export default function App() {
     [caption, setCaption] = useState(""),
     [importing, setImporting] = useState(false);
   const [original, setOriginal] = useState<string | null>(null);
+  const [uploadStatus, setUploadStatus] = useState("");
   const fileRef = useRef<HTMLInputElement>(null),
     scanRef = useRef<HTMLInputElement>(null);
   async function refresh() {
@@ -130,40 +132,51 @@ export default function App() {
   }
   async function upload(file: File, isScan = false, pageId = page?.id) {
     if (!pageId) throw new Error("Choose a diary page first.");
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
-      throw new Error(
-        "Please choose a JPEG, PNG, or WebP image. Export HEIC images from your phone as JPEG first.",
+    try {
+      const image = await prepareUploadImage(file, () =>
+        setUploadStatus("Converting HEIC photo…"),
       );
-    if (file.size > 12 * 1024 * 1024)
-      throw new Error("Please choose an image smaller than 12 MB.");
-    const data = await mutate("prepare-upload", passcode, {
-      page_id: pageId,
-      mime: file.type,
-      is_scan: isScan,
-      caption,
-    });
-    const result = await db!.storage
-      .from("diary-images")
-      .uploadToSignedUrl(data.path, data.token, file, {
-        contentType: file.type,
+      setUploadStatus("Uploading photograph…");
+      const data = await mutate("prepare-upload", passcode, {
+        page_id: pageId,
+        mime: image.type,
+        is_scan: isScan,
+        caption,
       });
-    if (result.error)
-      throw new Error("The image upload failed. Please try again.");
-    await mutate("finish-upload", passcode, { photo_id: data.photo_id });
-    await refresh();
-    setCaption("");
-    setSlide(0);
-    setNotice(
-      isScan
-        ? "The original scan has been added."
-        : "Your photograph has been added.",
-    );
+      const result = await db!.storage
+        .from("diary-images")
+        .uploadToSignedUrl(data.path, data.token, image, {
+          contentType: image.type,
+        });
+      if (result.error)
+        throw new Error("The image upload failed. Please try again.");
+      await mutate("finish-upload", passcode, { photo_id: data.photo_id });
+      await refresh();
+      setCaption("");
+      setSlide(0);
+      setNotice(
+        isScan
+          ? "The original scan has been added."
+          : "Your photograph has been added.",
+      );
+    } finally {
+      setUploadStatus("");
+    }
   }
   async function createPage(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const scan = scanRef.current?.files?.[0];
     await perform(async () => {
+      let preparedScan: File | undefined;
+      try {
+        if (scan)
+          preparedScan = await prepareUploadImage(scan, () =>
+            setUploadStatus("Converting HEIC photo…"),
+          );
+      } finally {
+        setUploadStatus("");
+      }
       const data = await mutate("create", passcode, {
         page_number: Number(form.get("page_number")),
         title: form.get("title"),
@@ -173,7 +186,7 @@ export default function App() {
       await refresh();
       setSelected(data.id);
       setImporting(false);
-      if (scan) await upload(scan, true, data.id);
+      if (preparedScan) await upload(preparedScan, true, data.id);
       setNotice(
         "Page added. Its initial transcription is preserved separately.",
       );
@@ -438,13 +451,15 @@ export default function App() {
                             value={caption}
                             onChange={(e) => setCaption(e.target.value)}
                             maxLength={300}
+                            disabled={busy}
                             placeholder="Who or what is in this photograph?"
                           />
                         </label>
                         <input
                           ref={fileRef}
                           type="file"
-                          accept="image/jpeg,image/png,image/webp"
+                          accept={IMAGE_FILE_ACCEPT}
+                          disabled={busy}
                           hidden
                           onChange={(e) => {
                             const f = e.target.files?.[0];
@@ -463,7 +478,10 @@ export default function App() {
                             ? "＋ Add a family photograph"
                             : "＋ Add the original scan"}
                         </button>
-                        <small>JPEG, PNG or WebP · Up to 12 MB</small>
+                        {uploadStatus && <p role="status">{uploadStatus}</p>}
+                        <small>
+                          JPEG, PNG, WebP, HEIC or HEIF · Up to 12 MB
+                        </small>
                       </div>
                     )}
                   </section>
@@ -622,7 +640,12 @@ export default function App() {
       </main>
       <footer>
         <span>NELSON FAMILY DIARY</span>
-        <p>Keeping our stories in the family.</p>
+        <div>
+          <p>Keeping our stories in the family.</p>
+          <a href={`${import.meta.env.BASE_URL}THIRD-PARTY-NOTICES.txt`}>
+            Open-source notices
+          </a>
+        </div>
         <span>
           Preserved with love <b>✧</b>
         </span>
@@ -741,9 +764,11 @@ export default function App() {
                 <input
                   ref={scanRef}
                   type="file"
-                  accept="image/jpeg,image/png,image/webp"
+                  accept={IMAGE_FILE_ACCEPT}
+                  disabled={busy}
                 />
               </label>
+              {uploadStatus && <p role="status">{uploadStatus}</p>}
               <button className="primary" disabled={busy}>
                 {busy ? "Adding page…" : "Preserve this page"}
               </button>

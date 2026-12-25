@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.107.0",
+    "heic-to": "1.6.7",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

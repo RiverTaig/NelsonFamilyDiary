@@ -895,3 +895,14 @@ body:has(.modal-backdrop) {
 .page-notes p {
   white-space: pre-wrap;
 }
+footer > div {
+  text-align: center;
+}
+footer > div p {
+  margin: 0 0 6px;
+}
+footer a {
+  color: inherit;
+  font-size: 9px;
+  letter-spacing: 0;
+}
